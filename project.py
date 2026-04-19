@@ -49,16 +49,6 @@ selected_cols = [
     'Conductivity'
 ]
 
-selected_cols = [
-    'Calcium',
-    'Magnesium',
-    'Chloride',
-    'Nitrate',
-    'Fluorine',
-    'Hardness',
-    'pH',
-    'Conductivity'
-]
 
 #Variation in pH levels across different states was analyzed
 state_ph = df.groupby('State')['pH'].mean().sort_values(ascending=False)
@@ -124,22 +114,45 @@ outliers = ((df[selected_cols] < (Q1 - 1.5 * IQR)) | (df[selected_cols] > (Q3 + 
 print(outliers.sum())
 
 #machine learning model
+# ================================
+# MACHINE LEARNING (LINEAR REGRESSION)
+# ================================
+
 from sklearn.model_selection import train_test_split
 from sklearn.linear_model import LinearRegression
-from sklearn.metrics import mean_squared_error
+from sklearn.metrics import r2_score
 
-X = df[['Calcium']]
+# Select Features & Target
+X = df[['Calcium', 'Magnesium', 'Chloride', 'Nitrate']]
 y = df['pH']
 
-X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2)
+# Train-Test Split
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
 
+# Train Model
 model = LinearRegression()
 model.fit(X_train, y_train)
 
-print("Accuracy:", model.score(X_test, y_test))
+# Prediction
+pred = model.predict(X_test)
 
-#model performance evaluation
-y_pred = model.predict(X_test)
-print("MSE:", mean_squared_error(y_test, y_pred))
+# Accuracy
+print("R2 Score:", r2_score(y_test, pred))
 
+# --------------------------------
+# REGRESSION PLOT (IMPORTANT)
+# --------------------------------
+plt.figure(figsize=(6,6))
 
+# Scatter (Actual vs Predicted)
+plt.scatter(y_test, pred, alpha=0.5)
+
+# Ideal line (perfect prediction)
+plt.plot([0,14], [0,14], color='red')
+
+plt.xlabel("Actual pH")
+plt.ylabel("Predicted pH")
+plt.title("Linear Regression (Actual vs Predicted)")
+plt.show()
